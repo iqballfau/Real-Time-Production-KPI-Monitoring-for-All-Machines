@@ -1,0 +1,74 @@
+table ProductionHourly
+
+	measure 'Availability' = DIVIDE(SUM(ProductionHourly[PlannedMin]) - SUM(ProductionHourly[DowntimeMin]), SUM(ProductionHourly[PlannedMin]))
+		formatString: 0.0%
+
+	measure 'Ideal Output' = SUMX(ProductionHourly, (ProductionHourly[PlannedMin] - ProductionHourly[DowntimeMin]) / 60 * RELATED(Machine[IdealRatePerHour]))
+		formatString: #,0
+
+	measure 'Performance' = DIVIDE(SUM(ProductionHourly[TotalCount]), [Ideal Output])
+		formatString: 0.0%
+
+	measure 'Quality' = DIVIDE(SUM(ProductionHourly[GoodCount]), SUM(ProductionHourly[TotalCount]))
+		formatString: 0.0%
+
+	measure 'OEE' = [Availability] * [Performance] * [Quality]
+		formatString: 0.0%
+
+	measure 'Output per Hour' = DIVIDE(SUM(ProductionHourly[TotalCount]), COUNTROWS(ProductionHourly))
+		formatString: #,0
+
+	measure 'Downtime Hours' = SUM(ProductionHourly[DowntimeMin]) / 60
+		formatString: #,0
+
+	column MachineId
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: MachineId
+
+	column HourStart
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: HourStart
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Date
+
+	column ProductId
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ProductId
+
+	column PlannedMin
+		dataType: double
+		summarizeBy: none
+		sourceColumn: PlannedMin
+
+	column DowntimeMin
+		dataType: double
+		summarizeBy: none
+		sourceColumn: DowntimeMin
+
+	column TotalCount
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: TotalCount
+
+	column GoodCount
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: GoodCount
+
+	partition ProductionHourly = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("driver={ODBC Driver 18 for SQL Server};server=.\SQLEXPRESS;database=MAC_Demo;encrypt=yes;trustservercertificate=yes", [HierarchicalNavigation=true]),
+				    Data = Source{[Name="MAC_Demo",Kind="Database"]}[Data]{[Name="dbo",Kind="Schema"]}[Data]{[Name="ProductionHourly",Kind="Table"]}[Data],
+				    WithDate = Table.AddColumn(Data, "Date", each DateTime.Date([HourStart]), type date)
+				in
+				    WithDate
+

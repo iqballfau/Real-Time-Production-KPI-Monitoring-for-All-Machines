@@ -1,0 +1,20 @@
+relationship 06c627bb-5abc-5aaf-bc0f-0523397d80ff
+	fromColumn: ProductionHourly.MachineId
+	toColumn: Machine.MachineId
+
+relationship e0d61fd5-ee7b-555f-b2a7-f8925021d21f
+	fromColumn: ProductionHourly.ProductId
+	toColumn: Product.ProductId
+
+relationship 9f6e6034-c4e3-529e-8fa4-187558e3c952
+	fromColumn: ProductionHourly.Date
+	toColumn: Date.Date
+
+relationship 5f58bd8d-7d83-584a-8a60-6c8a8b77128f
+	fromColumn: DowntimeEvent.MachineId
+	toColumn: Machine.MachineId
+
+relationship 3d48190b-f04e-5861-a760-857eb02b2073
+	fromColumn: DowntimeEvent.Date
+	toColumn: Date.Date
+

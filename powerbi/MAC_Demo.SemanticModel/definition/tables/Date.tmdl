@@ -1,0 +1,31 @@
+table Date
+
+	column Date
+		dataType: dateTime
+		formatString: d mmm
+		summarizeBy: none
+		sourceColumn: Date
+
+	column WeekStart
+		dataType: dateTime
+		formatString: d mmm
+		summarizeBy: none
+		sourceColumn: WeekStart
+
+	column Week
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Week
+		sortByColumn: WeekStart
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Days = List.Dates(#date(2026, 11, 23), 28, #duration(1, 0, 0, 0)),
+				    Base = Table.FromList(Days, Splitter.SplitByNothing(), type table [Date = date]),
+				    WeekStart = Table.AddColumn(Base, "WeekStart", each Date.StartOfWeek([Date], Day.Monday), type date),
+				    Week = Table.AddColumn(WeekStart, "Week", each "Week of " & Date.ToText([WeekStart], [Format="d MMM", Culture="en-US"]), type text)
+				in
+				    Week
+

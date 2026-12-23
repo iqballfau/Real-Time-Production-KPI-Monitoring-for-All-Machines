@@ -1,0 +1,156 @@
+[
+ {
+  "id": 1,
+  "code": "FG-01",
+  "area": "Forging",
+  "protocol": "OPC UA",
+  "rate": 2700
+ },
+ {
+  "id": 2,
+  "code": "FG-02",
+  "area": "Forging",
+  "protocol": "OPC UA",
+  "rate": 2700
+ },
+ {
+  "id": 3,
+  "code": "FG-03",
+  "area": "Forging",
+  "protocol": "OPC UA",
+  "rate": 2400
+ },
+ {
+  "id": 4,
+  "code": "FG-04",
+  "area": "Forging",
+  "protocol": "OPC UA",
+  "rate": 3300
+ },
+ {
+  "id": 5,
+  "code": "FG-05",
+  "area": "Forging",
+  "protocol": "OPC UA",
+  "rate": 2700
+ },
+ {
+  "id": 6,
+  "code": "FG-06",
+  "area": "Forging",
+  "protocol": "OPC UA",
+  "rate": 2400
+ },
+ {
+  "id": 7,
+  "code": "FG-07",
+  "area": "Forging",
+  "protocol": "OPC UA",
+  "rate": 3000
+ },
+ {
+  "id": 8,
+  "code": "FG-08",
+  "area": "Forging",
+  "protocol": "OPC UA",
+  "rate": 2400
+ },
+ {
+  "id": 9,
+  "code": "FG-09",
+  "area": "Forging",
+  "protocol": "Modbus TCP",
+  "rate": 2700
+ },
+ {
+  "id": 10,
+  "code": "FG-10",
+  "area": "Forging",
+  "protocol": "Modbus TCP",
+  "rate": 3000
+ },
+ {
+  "id": 11,
+  "code": "FG-11",
+  "area": "Forging",
+  "protocol": "Modbus TCP",
+  "rate": 2400
+ },
+ {
+  "id": 12,
+  "code": "FG-12",
+  "area": "Forging",
+  "protocol": "Modbus TCP",
+  "rate": 3000
+ },
+ {
+  "id": 13,
+  "code": "FG-13",
+  "area": "Forging",
+  "protocol": "Modbus TCP",
+  "rate": 2700
+ },
+ {
+  "id": 14,
+  "code": "HT-01",
+  "area": "Heat treatment",
+  "protocol": "OPC UA",
+  "rate": 1200
+ },
+ {
+  "id": 15,
+  "code": "HT-02",
+  "area": "Heat treatment",
+  "protocol": "OPC UA",
+  "rate": 1200
+ },
+ {
+  "id": 16,
+  "code": "HT-03",
+  "area": "Heat treatment",
+  "protocol": "OPC UA",
+  "rate": 1200
+ },
+ {
+  "id": 17,
+  "code": "HT-04",
+  "area": "Heat treatment",
+  "protocol": "OPC UA",
+  "rate": 1050
+ },
+ {
+  "id": 18,
+  "code": "HT-05",
+  "area": "Heat treatment",
+  "protocol": "OPC UA",
+  "rate": 1200
+ },
+ {
+  "id": 19,
+  "code": "HT-06",
+  "area": "Heat treatment",
+  "protocol": "Modbus TCP",
+  "rate": 900
+ },
+ {
+  "id": 20,
+  "code": "HT-07",
+  "area": "Heat treatment",
+  "protocol": "Modbus TCP",
+  "rate": 1200
+ },
+ {
+  "id": 21,
+  "code": "HT-08",
+  "area": "Heat treatment",
+  "protocol": "Modbus TCP",
+  "rate": 900
+ },
+ {
+  "id": 22,
+  "code": "HT-09",
+  "area": "Heat treatment",
+  "protocol": "Modbus TCP",
+  "rate": 1200
+ }
+]

@@ -1,0 +1,503 @@
+[
+ {
+  "id": "tab1",
+  "type": "tab",
+  "label": "MAC demo flow",
+  "disabled": false,
+  "info": "Demo flow. Reads simulated machines."
+ },
+ {
+  "id": "ep",
+  "type": "OpcUa-Endpoint",
+  "name": "Demo OPC UA server",
+  "endpoint": "opc.tcp://127.0.0.1:4855",
+  "secpol": "None",
+  "secmode": "None",
+  "none": true,
+  "login": false,
+  "usercert": false
+ },
+ {
+  "id": "mb",
+  "type": "modbus-client",
+  "name": "Demo Modbus TCP",
+  "clienttype": "tcp",
+  "bufferCommands": true,
+  "stateLogEnabled": false,
+  "queueLogEnabled": false,
+  "failureLogEnabled": true,
+  "tcpHost": "127.0.0.1",
+  "tcpPort": "5055",
+  "tcpType": "DEFAULT",
+  "serialPort": "COM1",
+  "serialType": "RTU-BUFFERD",
+  "serialBaudrate": "9600",
+  "serialDatabits": "8",
+  "serialStopbits": "1",
+  "serialParity": "none",
+  "serialConnectionDelay": "100",
+  "unit_id": "1",
+  "commandDelay": "1",
+  "clientTimeout": "1000",
+  "reconnectOnTimeout": true,
+  "reconnectTimeout": "2000",
+  "parallelUnitIdsAllowed": true
+ },
+ {
+  "id": "i1",
+  "type": "inject",
+  "z": "tab1",
+  "name": "Every 5 s",
+  "x": 130,
+  "y": 100,
+  "wires": [
+   [
+    "f1"
+   ]
+  ],
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "5",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "3",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "g": "g1"
+ },
+ {
+  "id": "f1",
+  "type": "function",
+  "z": "tab1",
+  "name": "Build read list",
+  "x": 330,
+  "y": 100,
+  "wires": [
+   [
+    "o1"
+   ]
+  ],
+  "func": "// One node ID per tag. Read access only.\nconst tags = global.get('tags');\nconst list = global.get('machines').filter(m => m.protocol === 'OPC UA');\nmsg.topic = 'readmultiple';\nmsg.payload = list.flatMap(m => tags.map(t => `ns=1;s=${m.code}.${t}`));\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "g": "g1"
+ },
+ {
+  "id": "o1",
+  "type": "OpcUa-Client",
+  "z": "tab1",
+  "name": "OPC UA read",
+  "x": 530,
+  "y": 100,
+  "wires": [
+   [],
+   [],
+   [
+    "f2"
+   ]
+  ],
+  "endpoint": "ep",
+  "action": "readmultiple",
+  "deadbandtype": "a",
+  "deadbandvalue": 1,
+  "time": 10,
+  "timeUnit": "s",
+  "certificate": "n",
+  "localfile": "",
+  "localkeyfile": "",
+  "securitymode": "None",
+  "securitypolicy": "None",
+  "useTransport": false,
+  "maxChunkCount": 1,
+  "maxMessageSize": 8192,
+  "receiveBufferSize": 8192,
+  "sendBufferSize": 8192,
+  "setstatusandtime": false,
+  "keepsessionalive": false,
+  "applicationName": "",
+  "applicationUri": "",
+  "g": "g1"
+ },
+ {
+  "id": "f2",
+  "type": "function",
+  "z": "tab1",
+  "name": "Map node IDs to KPI model",
+  "x": 760,
+  "y": 100,
+  "wires": [
+   [
+    "l1"
+   ]
+  ],
+  "func": "// Group flat OPC UA values into one record per machine.\nconst byCode = {};\nmsg.topic.forEach((item, i) => {\n    const [code, tag] = item.nodeId.toString().split('s=').pop().split('.');\n    (byCode[code] ??= {})[tag] = Number(msg.payload[i].value.value);\n});\nreturn [global.get('machines').filter(m => byCode[m.code])\n    .map(m => ({ machine: m, payload: byCode[m.code] }))];",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "g": "g1"
+ },
+ {
+  "id": "i2",
+  "type": "inject",
+  "z": "tab1",
+  "name": "Every 5 s",
+  "x": 130,
+  "y": 240,
+  "wires": [
+   [
+    "f3"
+   ]
+  ],
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "5",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "3",
+  "topic": "",
+  "payload": "",
+  "payloadType": "date",
+  "g": "g2"
+ },
+ {
+  "id": "f3",
+  "type": "function",
+  "z": "tab1",
+  "name": "Build FC3 requests",
+  "x": 330,
+  "y": 240,
+  "wires": [
+   [
+    "m1"
+   ]
+  ],
+  "func": "// Function code 3: read holding registers. No write codes are used.\nconst list = global.get('machines').filter(m => m.protocol === 'Modbus TCP');\nreturn [list.map(m => ({\n    machine: m,\n    payload: { fc: 3, unitid: m.id, address: 0, quantity: 8 }\n}))];",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "g": "g2"
+ },
+ {
+  "id": "m1",
+  "type": "modbus-flex-getter",
+  "z": "tab1",
+  "name": "Modbus TCP read",
+  "x": 530,
+  "y": 240,
+  "wires": [
+   [
+    "f4"
+   ],
+   []
+  ],
+  "showStatusActivities": true,
+  "showErrors": true,
+  "showWarnings": true,
+  "logIOActivities": false,
+  "server": "mb",
+  "useIOFile": false,
+  "ioFile": "",
+  "useIOForPayload": false,
+  "emptyMsgOnFail": false,
+  "keepMsgProperties": true,
+  "delayOnStart": false,
+  "enableDeformedMessages": false,
+  "startDelayTime": "10",
+  "g": "g2"
+ },
+ {
+  "id": "f4",
+  "type": "function",
+  "z": "tab1",
+  "name": "Decode registers",
+  "x": 760,
+  "y": 240,
+  "wires": [
+   [
+    "l2"
+   ]
+  ],
+  "func": "// Counters are 32-bit: high word first.\nconst r = msg.payload;\nmsg.payload = {\n    Status: r[0], ProductId: r[1],\n    TotalCount: r[2] * 65536 + r[3],\n    GoodCount:  r[4] * 65536 + r[5],\n    PlannedMin: r[6], DowntimeMin: r[7]\n};\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "g": "g2"
+ },
+ {
+  "id": "v1",
+  "type": "function",
+  "z": "tab1",
+  "name": "Validate reading",
+  "x": 240,
+  "y": 400,
+  "wires": [
+   [
+    "c1"
+   ],
+   [
+    "d2"
+   ]
+  ],
+  "func": "const p = msg.payload;\nconst ok = Object.values(p).every(Number.isFinite)\n    && p.GoodCount <= p.TotalCount && p.DowntimeMin <= p.PlannedMin;\nreturn ok ? [msg, null] : [null, msg];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "g": "g3"
+ },
+ {
+  "id": "c1",
+  "type": "function",
+  "z": "tab1",
+  "name": "Calculate OEE",
+  "x": 440,
+  "y": 400,
+  "wires": [
+   [
+    "s1"
+   ]
+  ],
+  "func": "// OEE = Availability x Performance x Quality\nconst p = msg.payload, m = msg.machine;\nconst run = p.PlannedMin - p.DowntimeMin;\nconst a = p.PlannedMin ? run / p.PlannedMin : 0;\nconst f = run ? p.TotalCount / (run / 60 * m.rate) : 0;\nconst q = p.TotalCount ? p.GoodCount / p.TotalCount : 0;\np.OEE = Math.min(1, a * f * q);\np.StatusText = ['Stopped', 'Running', 'Setup', 'Fault'][p.Status];\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "g": "g3"
+ },
+ {
+  "id": "s1",
+  "type": "function",
+  "z": "tab1",
+  "name": "Insert into MSSQL",
+  "x": 640,
+  "y": 400,
+  "wires": [
+   [
+    "d1"
+   ]
+  ],
+  "func": "const p = msg.payload;\nconst sql = `INSERT dbo.MachineReading\n (MachineId, ReadAt, Status, ProductId, TotalCount, GoodCount, PlannedMin, DowntimeMin, OEE)\n VALUES (?, SYSDATETIME(), ?, ?, ?, ?, ?, ?, ?)`;\nconst args = [msg.machine.id, p.StatusText, p.ProductId, p.TotalCount,\n    p.GoodCount, p.PlannedMin, p.DowntimeMin, Math.round(p.OEE * 1e4) / 1e4];\nglobal.get('sql').query(global.get('conn'), sql, args, err => {\n    if (err) { node.error(err.message, msg); return node.done(); }\n    const n = (context.get('n') || 0) + 1;\n    context.set('n', n);\n    node.status({ fill: 'green', shape: 'dot', text: `${n} rows written` });\n    node.send(msg); node.done();\n});",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "g": "g3"
+ },
+ {
+  "id": "d1",
+  "type": "debug",
+  "z": "tab1",
+  "name": "KPI record",
+  "x": 850,
+  "y": 400,
+  "wires": [],
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": false,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "",
+  "statusType": "auto",
+  "g": "g3"
+ },
+ {
+  "id": "d2",
+  "type": "debug",
+  "z": "tab1",
+  "name": "Rejected readings",
+  "x": 450,
+  "y": 480,
+  "wires": [],
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "",
+  "statusType": "auto",
+  "g": "g3"
+ },
+ {
+  "id": "e1",
+  "type": "catch",
+  "z": "tab1",
+  "name": "Any node error",
+  "x": 670,
+  "y": 480,
+  "wires": [
+   [
+    "d3"
+   ]
+  ],
+  "scope": null,
+  "uncaught": false,
+  "g": "g3"
+ },
+ {
+  "id": "d3",
+  "type": "debug",
+  "z": "tab1",
+  "name": "Error log",
+  "x": 860,
+  "y": 480,
+  "wires": [],
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": false,
+  "complete": "error",
+  "targetType": "msg",
+  "statusVal": "",
+  "statusType": "auto",
+  "g": "g3"
+ },
+ {
+  "id": "l1",
+  "type": "link out",
+  "z": "tab1",
+  "name": "to KPI",
+  "x": 945,
+  "y": 100,
+  "wires": [],
+  "mode": "link",
+  "links": [
+   "l3"
+  ],
+  "g": "g1"
+ },
+ {
+  "id": "l2",
+  "type": "link out",
+  "z": "tab1",
+  "name": "to KPI",
+  "x": 945,
+  "y": 240,
+  "wires": [],
+  "mode": "link",
+  "links": [
+   "l3"
+  ],
+  "g": "g2"
+ },
+ {
+  "id": "l3",
+  "type": "link in",
+  "z": "tab1",
+  "name": "from machines",
+  "x": 95,
+  "y": 400,
+  "wires": [
+   [
+    "v1"
+   ]
+  ],
+  "links": [
+   "l1",
+   "l2"
+  ],
+  "g": "g3"
+ },
+ {
+  "id": "g1",
+  "type": "group",
+  "z": "tab1",
+  "name": "1. OPC UA machines (read only)",
+  "style": {
+   "label": true,
+   "stroke": "#257de0",
+   "fill": "#257de0",
+   "fill-opacity": "0.08",
+   "color": "#0f2f4a"
+  },
+  "nodes": [
+   "i1",
+   "f1",
+   "o1",
+   "f2",
+   "l1"
+  ],
+  "x": 34,
+  "y": 51,
+  "w": 952,
+  "h": 98
+ },
+ {
+  "id": "g2",
+  "type": "group",
+  "z": "tab1",
+  "name": "2. Modbus TCP machines (read only)",
+  "style": {
+   "label": true,
+   "stroke": "#00a888",
+   "fill": "#00a888",
+   "fill-opacity": "0.08",
+   "color": "#0f2f4a"
+  },
+  "nodes": [
+   "i2",
+   "f3",
+   "m1",
+   "f4",
+   "l2"
+  ],
+  "x": 34,
+  "y": 191,
+  "w": 952,
+  "h": 98
+ },
+ {
+  "id": "g3",
+  "type": "group",
+  "z": "tab1",
+  "name": "3. Check, calculate and store",
+  "style": {
+   "label": true,
+   "stroke": "#6a4ce2",
+   "fill": "#6a4ce2",
+   "fill-opacity": "0.08",
+   "color": "#0f2f4a"
+  },
+  "nodes": [
+   "l3",
+   "v1",
+   "c1",
+   "s1",
+   "d1",
+   "d2",
+   "e1",
+   "d3"
+  ],
+  "x": 34,
+  "y": 351,
+  "w": 952,
+  "h": 170
+ }
+]

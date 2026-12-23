@@ -1,0 +1,36 @@
+table Machine
+
+	column MachineId
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: MachineId
+
+	column MachineCode
+		dataType: string
+		summarizeBy: none
+		sourceColumn: MachineCode
+
+	column Area
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Area
+
+	column Protocol
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Protocol
+
+	column IdealRatePerHour
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: IdealRatePerHour
+
+	partition Machine = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("driver={ODBC Driver 18 for SQL Server};server=.\SQLEXPRESS;database=MAC_Demo;encrypt=yes;trustservercertificate=yes", [HierarchicalNavigation=true]),
+				    Data = Source{[Name="MAC_Demo",Kind="Database"]}[Data]{[Name="dbo",Kind="Schema"]}[Data]{[Name="Machine",Kind="Table"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,48 @@
+table LatestStatus
+
+	column Machine
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Machine
+
+	column Area
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Area
+
+	column Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Status
+
+	column ProductType
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductType
+
+	column ShiftOEE
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: ShiftOEE
+
+	column TotalCount
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: TotalCount
+
+	column ReadAt
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: ReadAt
+
+	partition LatestStatus = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("driver={ODBC Driver 18 for SQL Server};server=.\SQLEXPRESS;database=MAC_Demo;encrypt=yes;trustservercertificate=yes", [HierarchicalNavigation=true]),
+				    Data = Source{[Name="MAC_Demo",Kind="Database"]}[Data]{[Name="dbo",Kind="Schema"]}[Data]{[Name="vw_LatestStatus",Kind="View"]}[Data]
+				in
+				    Data
+

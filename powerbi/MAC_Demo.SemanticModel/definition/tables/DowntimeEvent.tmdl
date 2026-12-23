@@ -1,0 +1,52 @@
+table DowntimeEvent
+
+	measure 'Stops' = COUNTROWS(DowntimeEvent)
+		formatString: #,0
+
+	measure 'Average Stop (min)' = AVERAGE(DowntimeEvent[DurationMin])
+		formatString: 0.0
+
+	measure 'Stop Hours' = SUM(DowntimeEvent[DurationMin]) / 60
+		formatString: #,0
+
+	column EventId
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: EventId
+
+	column MachineId
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: MachineId
+
+	column StartAt
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: StartAt
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Date
+
+	column DurationMin
+		dataType: double
+		summarizeBy: none
+		sourceColumn: DurationMin
+
+	column Reason
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Reason
+
+	partition DowntimeEvent = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("driver={ODBC Driver 18 for SQL Server};server=.\SQLEXPRESS;database=MAC_Demo;encrypt=yes;trustservercertificate=yes", [HierarchicalNavigation=true]),
+				    Data = Source{[Name="MAC_Demo",Kind="Database"]}[Data]{[Name="dbo",Kind="Schema"]}[Data]{[Name="DowntimeEvent",Kind="Table"]}[Data],
+				    WithDate = Table.AddColumn(Data, "Date", each DateTime.Date([StartAt]), type date)
+				in
+				    WithDate
+

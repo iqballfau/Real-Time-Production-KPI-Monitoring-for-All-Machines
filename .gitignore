@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+# Node-RED runtime files
+node-red/*
+!node-red/flows.json
+!node-red/settings.js
+!node-red/build_flow.py
+# Power BI local files
+**/.pbi/

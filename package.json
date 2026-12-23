@@ -1,0 +1,18 @@
+{
+  "name": "real-time-production-kpi-monitoring",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo: OPC UA and Modbus TCP machine data to MSSQL and Power BI with Node-RED",
+  "scripts": {
+    "simulator": "node simulator/simulator.js",
+    "node-red": "node-red --settings node-red/settings.js"
+  },
+  "dependencies": {
+    "modbus-serial": "^8.0.25",
+    "msnodesqlv8": "^6.3.1",
+    "node-opcua": "^2.198.0",
+    "node-red": "^5.0.12",
+    "node-red-contrib-modbus": "^5.62.1",
+    "node-red-contrib-opcua": "^0.2.355"
+  }
+}
